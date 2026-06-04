@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리가 AI다! 체험 활동지</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nanum Gothic', sans-serif; background: #f5f0e8; min-height: 100vh; padding: 20px 16px; color: #1a1a1a; }
+
+  .act-header { max-width: 520px; margin: 0 auto 20px; background: #1a1a1a; border-radius: 16px; padding: 18px 20px; color: #fff; display: flex; align-items: center; gap: 14px; }
+  .act-header-emoji { font-size: 28px; }
+  .act-header-title { font-family: 'Black Han Sans', sans-serif; font-size: 18px; margin-bottom: 2px; }
+  .act-header-sub { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  .modum-select-area { max-width: 520px; margin: 0 auto 20px; background: #fff; border-radius: 16px; padding: 18px 20px; border: 2px solid #e0d8cc; }
+  .section-label { font-size: 11px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .modum-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .modum-btn { padding: 8px 18px; border-radius: 20px; border: 2px solid #e0d8cc; background: #f5f0e8; font-family: 'Nanum Gothic', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; color: #1a1a1a; }
+  .modum-btn:hover { border-color: #1a1a1a; }
+  .modum-btn.selected { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  .steps-area { max-width: 520px; margin: 0 auto; display: none; flex-direction: column; gap: 12px; }
+
+  .act-card { background: #fff; border-radius: 16px; border: 2px solid #e0d8cc; overflow: hidden; transition: border-color 0.2s; }
+  .act-card.current { border-color: #1a1a1a; }
+  .act-card.completed { border-color: #4caf50; background: #f9fff9; }
+  .act-card.locked { opacity: 0.4; pointer-events: none; }
+
+  .act-card-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; }
+  .act-step-num { font-family: 'Black Han Sans', sans-serif; font-size: 20px; color: #ccc; min-width: 28px; }
+  .act-card.current .act-step-num { color: #1a1a1a; }
+  .act-card.completed .act-step-num { color: #4caf50; }
+  .act-step-title { font-size: 15px; font-weight: 800; flex: 1; }
+  .act-step-status { font-size: 12px; padding: 3px 10px; border-radius: 20px; background: #f0ece4; color: #888; }
+  .act-card.current .act-step-status { background: #1a1a1a; color: #fff; }
+  .act-card.completed .act-step-status { background: #4caf50; color: #fff; }
+
+  .act-card-body { display: none; padding: 0 18px 18px; border-top: 1px solid #f0ece4; }
+  .act-card-body.open { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hint-box { background: #f5f0e8; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 13px; color: #555; line-height: 1.7; }
+  .hint-box strong { color: #1a1a1a; }
+
+  .animal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .animal-chip { padding: 4px 12px; border-radius: 20px; background: #1a1a1a; color: #fff; font-size: 12px; font-weight: 700; }
+
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 5px; display: block; }
+  .act-input { width: 100%; padding: 10px 14px; border: 2px solid #e0d8cc; border-radius: 10px; font-family: 'Nanum Gothic', sans-serif; font-size: 14px; background: #fafafa; color: #1a1a1a; transition: border-color 0.15s; outline: none; resize: none; }
+  .act-input:focus { border-color: #1a1a1a; background: #fff; }
+
+  /* 피드백 박스 */
+  .feedback-box { display: none; border-radius: 10px; padding: 12px 14px; margin-top: 8px; font-size: 13px; line-height: 1.7; animation: fadeIn 0.3s ease; }
+  .feedback-box.show { display: block; }
+  .feedback-box.blue { background: #e3f2fd; border-left: 4px solid #2196f3; color: #1565c0; }
+  .feedback-box.green { background: #e8f5e9; border-left: 4px solid #4caf50; color: #2e7d32; }
+  .feedback-box.yellow { background: #fff8e1; border-left: 4px solid #ffc107; color: #f57f17; }
+  .feedback-box.purple { background: #f3e5f5; border-left: 4px solid #9c27b0; color: #6a1b9a; }
+
+  .accuracy-bar { height: 12px; background: #f0ece4; border-radius: 20px; overflow: hidden; margin-bottom: 8px; }
+  .accuracy-fill { height: 100%; background: linear-gradient(90deg, #4caf50, #8bc34a); border-radius: 20px; transition: width 0.5s ease; width: 0%; }
+  .accuracy-display { font-family: 'Black Han Sans', sans-serif; font-size: 40px; text-align: center; padding: 12px; color: #1a1a1a; }
+
+  .submit-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #1a1a1a; color: #fff; font-family: 'Nanum Gothic', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
+  .submit-btn:hover { background: #333; }
+  .submit-btn.green { background: #4caf50; }
+  .submit-btn.green:hover { background: #43a047; }
+
+  /* 자기평가 */
+  .eval-section { max-width: 520px; margin: 16px auto 0; background: #fff; border-radius: 16px; border: 2px solid #e0d8cc; padding: 20px; display: none; animation: fadeIn 0.4s ease; }
+  .eval-section.show { display: block; }
+  .eval-title { font-family: 'Black Han Sans', sans-serif; font-size: 17px; margin-bottom: 16px; color: #1a1a1a; }
+
+  .check-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ece4; cursor: pointer; }
+  .check-item:last-of-type { border-bottom: none; }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #e0d8cc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; font-size: 14px; }
+  .check-item.checked .check-box { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .check-text { font-size: 14px; font-weight: 700; color: #1a1a1a; line-height: 1.4; }
+  .check-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .check-feedback { display: none; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-top: 10px; background: #e8f5e9; border-left: 4px solid #4caf50; color: #2e7d32; animation: fadeIn 0.3s ease; }
+  .check-feedback.show { display: block; }
+
+  .feeling-section { margin-top: 16px; }
+  .feeling-title { font-size: 13px; font-weight: 800; color: #888; margin-bottom: 8px; }
+
+  .result-summary { display: none; max-width: 520px; margin: 16px auto 0; background: #1a1a1a; border-radius: 16px; padding: 24px; color: #fff; text-align: center; animation: fadeIn 0.4s ease; }
+  .result-summary.show { display: block; }
+  .result-title { font-family: 'Black Han Sans', sans-serif; font-size: 22px; margin-bottom: 12px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .result-item { background: rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; }
+  .result-item-label { color: rgba(255,255,255,0.5); font-size: 11px; margin-bottom: 4px; }
+  .result-item-value { font-weight: 800; font-size: 15px; }
+  .result-accuracy { font-family: 'Black Han Sans', sans-serif; font-size: 52px; color: #8bc34a; margin: 8px 0 16px; }
+  .result-desc { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="act-header">
+  <div class="act-header-emoji">🤖</div>
+  <div>
+    <div class="act-header-title">우리가 AI다! 체험 활동지</div>
+    <div class="act-header-sub">기계학습 4단계를 직접 체험해봐요</div>
+  </div>
+</div>
+
+<div class="modum-select-area">
+  <div class="section-label">우리 모둠을 선택하세요</div>
+  <div class="modum-btns">
+    <button class="modum-btn" onclick="selectModum(1, '개/고양이', '🐶🐱')">1모둠</button>
+    <button class="modum-btn" onclick="selectModum(2, '독수리/펭귄', '🦅🐧')">2모둠</button>
+    <button class="modum-btn" onclick="selectModum(3, '상어/돌고래', '🦈🐬')">3모둠</button>
+    <button class="modum-btn" onclick="selectModum(4, '사자/호랑이', '🦁🐯')">4모둠</button>
+    <button class="modum-btn" onclick="selectModum(5, '개구리/뱀', '🐸🐍')">5모둠</button>
+  </div>
+</div>
+
+<div class="steps-area" id="stepsArea">
+
+  <!-- 1단계 -->
+  <div class="act-card current" id="acard-1">
+    <div class="act-card-header" onclick="toggleCard(1)">
+      <div class="act-step-num">01</div>
+      <div class="act-step-title">문제 정의 &amp; 데이터 수집</div>
+      <div class="act-step-status">진행 중</div>
+    </div>
+    <div class="act-card-body open" id="abody-1">
+      <div class="hint-box">
+        🎯 <strong>우리 모둠 소재</strong>
+        <div class="animal-chips" id="animalChips"></div>
+        <div style="margin-top:8px;">위 동물들을 구별하는 AI를 만들어볼 거예요!</div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">각 동물의 특징을 써보세요</label>
+        <textarea class="act-input" id="input-feature" rows="3" placeholder="예) 개 - 귀가 늘어짐, 혀를 내밀고 있음&#10;고양이 - 귀가 뾰족함, 수염이 있음"></textarea>
+      </div>
+      <div class="input-group">
+        <label class="input-label">그림카드를 몇 장 골랐나요?</label>
+        <input class="act-input" id="input-cardcount" type="number" placeholder="예) 20" min="1" max="100">
+      </div>
+      <button class="submit-btn" onclick="nextStep(1)">다음 단계 →</button>
+    </div>
+  </div>
+
+  <!-- 2단계 -->
+  <div class="act-card locked" id="acard-2">
+    <div class="act-card-header" onclick="toggleCard(2)">
+      <div class="act-step-num">02</div>
+      <div class="act-step-title">데이터 라벨링 ⭐</div>
+      <div class="act-step-status">대기 중</div>
+    </div>
+    <div class="act-card-body" id="abody-2">
+      <div class="hint-box">
+        🏷️ 포스트잇 색깔로 정답을 붙여주세요!<br>
+        <strong id="labelGuide"></strong>
+      </div>
+      <div class="input-group">
+        <label class="input-label">라벨링 하면서 어려웠던 점은?</label>
+        <textarea class="act-input" id="input-label-hard" rows="2" placeholder="예) 새끼 고양이랑 강아지가 헷갈렸어요" oninput="showLabelFeedback()"></textarea>
+        <div class="feedback-box blue" id="feedback-label">
+          🤖 AI도 비슷한 특징을 가진 데이터는 구별하기 어려워요! 그래서 다양하고 명확한 데이터가 필요하답니다.
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">총 몇 장에 라벨을 붙였나요?</label>
+        <input class="act-input" id="input-labelcount" type="number" placeholder="예) 20" min="1">
+      </div>
+      <button class="submit-btn" onclick="nextStep(2)">다음 단계 →</button>
+    </div>
+  </div>
+
+  <!-- 3단계 -->
+  <div class="act-card locked" id="acard-3">
+    <div class="act-card-header" onclick="toggleCard(3)">
+      <div class="act-step-num">03</div>
+      <div class="act-step-title">모델 학습</div>
+      <div class="act-step-status">대기 중</div>
+    </div>
+    <div class="act-card-body" id="abody-3">
+      <div class="hint-box">
+        📊 라벨 붙은 카드를 분류표에 붙이면서 공통 패턴을 찾아봐요!
+      </div>
+      <div class="input-group">
+        <label class="input-label">각 동물의 공통 특징을 발견했나요?</label>
+        <textarea class="act-input" id="input-pattern" rows="3" placeholder="예) 개는 대부분 혀를 내밀고 있어요&#10;고양이는 눈이 세로로 길어요" oninput="showPatternFeedback()"></textarea>
+        <div class="feedback-box purple" id="feedback-pattern">
+          ✨ 패턴을 찾아냈군요! 이게 바로 모델 학습이에요. 데이터에서 공통점을 찾아내는 것이 AI 학습의 핵심이랍니다!
+        </div>
+      </div>
+      <button class="submit-btn" onclick="nextStep(3)">다음 단계 →</button>
+    </div>
+  </div>
+
+  <!-- 4단계 -->
+  <div class="act-card locked" id="acard-4">
+    <div class="act-card-header" onclick="toggleCard(4)">
+      <div class="act-step-num">04</div>
+      <div class="act-step-title">모델 평가</div>
+      <div class="act-step-status">대기 중</div>
+    </div>
+    <div class="act-card-body" id="abody-4">
+      <div class="hint-box">
+        🎯 선생님이 나눠주신 새로운 동물 카드 <strong>3장</strong>을 분류표를 보고 맞춰봐요!
+      </div>
+      <div class="input-group">
+        <label class="input-label">3장 중 몇 장을 맞혔나요?</label>
+        <input class="act-input" id="input-correct" type="number" placeholder="0~3" min="0" max="3" oninput="updateAccuracy(this.value)">
+      </div>
+      <div class="accuracy-bar"><div class="accuracy-fill" id="accFill"></div></div>
+      <div class="accuracy-display" id="accDisplay">-</div>
+      <div class="feedback-box" id="feedback-accuracy"></div>
+
+      <div class="input-group" style="margin-top:12px;">
+        <label class="input-label">✅ 맞췄다면, 어떤 특징을 보고 판단했나요?</label>
+        <textarea class="act-input" id="input-correct-reason" rows="2" placeholder="예) 귀 모양이 분류표에서 배운 특징과 똑같아서 바로 알아봤어요"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">❓ 헷갈린 카드가 있다면, 왜 헷갈렸을까요?</label>
+        <textarea class="act-input" id="input-wrong" rows="2" placeholder="예) 귀가 짧은 개를 고양이로 잘못 분류했어요"></textarea>
+      </div>
+
+      <button class="submit-btn green" onclick="finishAll()">🎉 활동 완료!</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 자기평가 -->
+<div class="eval-section" id="evalSection">
+  <div class="eval-title">✏️ 스스로 평가해봐요</div>
+
+  <div class="check-item" onclick="toggleCheck(this, 0)">
+    <div class="check-box"></div>
+    <div>
+      <div class="check-text">기계학습에 적합한 데이터를 수집했나요?</div>
+      <div class="check-sub">분류하려는 동물의 특징이 잘 드러나는 카드를 골랐나요?</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this, 1)">
+    <div class="check-box"></div>
+    <div>
+      <div class="check-text">절차에 맞는 과정을 잘 수행했나요?</div>
+      <div class="check-sub">수집 → 라벨링 → 학습 → 평가 순서대로 진행했나요?</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this, 2)">
+    <div class="check-box"></div>
+    <div>
+      <div class="check-text">기계학습의 4단계 과정을 이해했나요?</div>
+      <div class="check-sub">각 단계가 실제 AI에서 어떤 역할인지 설명할 수 있나요?</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this, 3)">
+    <div class="check-box"></div>
+    <div>
+      <div class="check-text">모둠원과 협력하여 활동에 적극 참여했나요?</div>
+      <div class="check-sub">의견을 나누고 함께 문제를 해결했나요?</div>
+    </div>
+  </div>
+
+  <div class="check-feedback" id="checkFeedback"></div>
+
+  <div class="feeling-section">
+    <div class="feeling-title">💬 활동을 마치고 난 느낀 점을 써봐요</div>
+    <textarea class="act-input" id="input-feeling" rows="3" placeholder="예) AI가 생각보다 많은 과정을 거쳐서 만들어진다는 걸 알게 됐어요. 직접 해보니까 라벨링이 제일 중요한 것 같아요."></textarea>
+  </div>
+</div>
+
+<!-- 최종 결과 -->
+<div class="result-summary" id="resultSummary">
+  <div class="result-title">🎊 활동 완료!</div>
+  <div class="result-accuracy" id="resultAccuracy">-%</div>
+  <div class="result-grid" id="resultGrid"></div>
+  <div class="result-desc" id="resultDesc"></div>
+</div>
+
+<script>
+  let selectedModum = null;
+  let selectedAnimal = '';
+  let checkedCount = 0;
+
+  function selectModum(num, animal, emoji) {
+    selectedModum = num;
+    selectedAnimal = animal;
+    document.querySelectorAll('.modum-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.modum-btn')[num - 1].classList.add('selected');
+    document.getElementById('stepsArea').style.display = 'flex';
+
+    const animals = animal.split('/');
+    const chipsEl = document.getElementById('animalChips');
+    chipsEl.innerHTML = animals.map(a => '<span class="animal-chip">' + a + '</span>').join('');
+
+    const colors = ['빨간', '파란'];
+    document.getElementById('labelGuide').textContent = animals.map((a, i) => a + ' → ' + colors[i] + ' 포스트잇').join(' / ');
+
+    setTimeout(() => document.getElementById('stepsArea').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+
+  function toggleCard(num) {
+    const card = document.getElementById('acard-' + num);
+    if (card.classList.contains('locked')) return;
+    document.getElementById('abody-' + num).classList.toggle('open');
+  }
+
+  function nextStep(num) {
+    const card = document.getElementById('acard-' + num);
+    card.classList.remove('current');
+    card.classList.add('completed');
+    document.getElementById('abody-' + num).classList.remove('open');
+    card.querySelector('.act-step-status').textContent = '완료 ✓';
+
+    if (num < 4) {
+      const next = document.getElementById('acard-' + (num + 1));
+      next.classList.remove('locked');
+      next.classList.add('current');
+      document.getElementById('abody-' + (num + 1)).classList.add('open');
+      next.querySelector('.act-step-status').textContent = '진행 중';
+      setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+    }
+  }
+
+  function showLabelFeedback() {
+    const val = document.getElementById('input-label-hard').value;
+    const fb = document.getElementById('feedback-label');
+    if (val.length > 5) fb.classList.add('show');
+    else fb.classList.remove('show');
+  }
+
+  function showPatternFeedback() {
+    const val = document.getElementById('input-pattern').value;
+    const fb = document.getElementById('feedback-pattern');
+    if (val.length > 5) fb.classList.add('show');
+    else fb.classList.remove('show');
+  }
+
+  function updateAccuracy(val) {
+    const n = parseInt(val);
+    if (isNaN(n) || n < 0 || n > 3) return;
+    const pct = Math.round(n / 3 * 100);
+    document.getElementById('accFill').style.width = pct + '%';
+    document.getElementById('accDisplay').textContent = n + '/3 (' + pct + '%)';
+
+    const fb = document.getElementById('feedback-accuracy');
+    fb.classList.remove('green', 'yellow', 'blue');
+    if (n === 3) {
+      fb.className = 'feedback-box green show';
+      fb.textContent = '🎉 완벽해요! 훌륭한 AI가 됐네요! 3장을 모두 맞혔어요!';
+    } else if (n === 2) {
+      fb.className = 'feedback-box yellow show';
+      fb.textContent = '👍 잘했어요! 조금 더 다양한 데이터가 있었다면 더 정확했을 거예요!';
+    } else if (n === 1) {
+      fb.className = 'feedback-box blue show';
+      fb.textContent = '💪 괜찮아요! AI도 처음엔 실수해요. 더 많은 데이터로 학습하면 나아진답니다!';
+    } else {
+      fb.className = 'feedback-box blue show';
+      fb.textContent = '🤔 아직 학습이 더 필요해요! 어떤 특징을 더 살펴보면 좋을까요?';
+    }
+  }
+
+  function finishAll() {
+    nextStep(4);
+    const correct = parseInt(document.getElementById('input-correct').value) || 0;
+    const pct = Math.round(correct / 3 * 100);
+    const pattern = document.getElementById('input-pattern').value || '-';
+
+    document.getElementById('evalSection').classList.add('show');
+    document.getElementById('resultAccuracy').textContent = pct + '%';
+    document.getElementById('resultGrid').innerHTML =
+      '<div class="result-item"><div class="result-item-label">우리 모둠</div><div class="result-item-value">' + selectedModum + '모둠</div></div>' +
+      '<div class="result-item"><div class="result-item-label">분류 동물</div><div class="result-item-value">' + selectedAnimal + '</div></div>' +
+      '<div class="result-item"><div class="result-item-label">정답 수</div><div class="result-item-value">' + correct + ' / 3장</div></div>' +
+      '<div class="result-item"><div class="result-item-label">발견한 패턴</div><div class="result-item-value" style="font-size:12px;font-weight:400;">' + pattern.substring(0, 20) + '...</div></div>';
+
+    let desc = '';
+    if (correct === 3) desc = '완벽한 AI가 됐어요! 오늘 체험한 과정이 바로 인공지능이 학습하는 방법이에요 🤖';
+    else if (correct === 2) desc = '잘했어요! 더 다양한 데이터로 학습하면 더 정확해질 거예요 🤖';
+    else desc = '오늘 배운 기계학습 과정을 기억해봐요! 다음 시간에 실제 AI로 다시 체험해봐요 🤖';
+    document.getElementById('resultDesc').textContent = desc;
+
+    document.getElementById('resultSummary').classList.add('show');
+    setTimeout(() => document.getElementById('evalSection').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  }
+
+  function toggleCheck(el, idx) {
+    const wasChecked = el.classList.contains('checked');
+    el.classList.toggle('checked');
+    el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+
+    if (!wasChecked) checkedCount++;
+    else checkedCount--;
+
+    const fb = document.getElementById('checkFeedback');
+    if (checkedCount === 4) {
+      fb.className = 'check-feedback show';
+      fb.textContent = '👏 오늘 완벽하게 참여했어요! 모든 항목을 달성했네요!';
+    } else if (checkedCount === 3) {
+      fb.className = 'check-feedback show';
+      fb.textContent = '😊 거의 다 했어요! 조금만 더 노력하면 완벽해요!';
+    } else if (checkedCount === 2) {
+      fb.className = 'check-feedback show';
+      fb.textContent = '🙂 잘하고 있어요! 체크하지 못한 항목도 다시 생각해봐요.';
+    } else if (checkedCount >= 1) {
+      fb.className = 'check-feedback show';
+      fb.textContent = '👀 시작이 좋아요! 다른 항목들도 확인해봐요.';
+    } else {
+      fb.classList.remove('show');
+    }
+  }
+</script>
+</body>
+</html>
